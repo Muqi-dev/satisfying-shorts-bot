@@ -1,6 +1,5 @@
 
 import math
-import os
 import numpy as np
 import imageio.v2 as imageio
 from PIL import Image, ImageDraw
@@ -9,7 +8,7 @@ from PIL import Image, ImageDraw
 WIDTH = 720
 HEIGHT = 1280
 FPS = 24
-DURATION = 10
+DURATION = 45
 TOTAL_FRAMES = FPS * DURATION
 
 OUTPUT = "final.mp4"
@@ -23,7 +22,7 @@ def make_frame(frame_number):
 
     t = frame_number / TOTAL_FRAMES
 
-    # Hypnotic colorful rings
+    # Colorful hypnotic rings
     for ring in range(32):
         radius = 35 + ring * 17
         rotation = t * math.pi * 2
@@ -52,7 +51,7 @@ def make_frame(frame_number):
 
         draw.line(points + [points[0]], fill=color, width=3)
 
-    # Moving glowing center
+    # Pulsating center
     pulse = 35 + 12 * math.sin(t * math.pi * 8)
 
     draw.ellipse(
@@ -63,7 +62,7 @@ def make_frame(frame_number):
     return np.array(img)
 
 def main():
-    print("Creating satisfying video...")
+    print("Creating 45-second satisfying video...")
 
     writer = imageio.get_writer(
         OUTPUT,
@@ -72,13 +71,15 @@ def main():
         quality=8
     )
 
-    for frame in range(TOTAL_FRAMES):
-        writer.append_data(make_frame(frame))
+    try:
+        for frame in range(TOTAL_FRAMES):
+            writer.append_data(make_frame(frame))
 
-        if frame % 48 == 0:
-            print(f"Progress: {frame}/{TOTAL_FRAMES}")
+            if frame % 120 == 0:
+                print(f"Progress: {frame}/{TOTAL_FRAMES}")
 
-    writer.close()
+    finally:
+        writer.close()
 
     print("Video created:", OUTPUT)
 
