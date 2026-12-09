@@ -5,23 +5,38 @@ on:
   workflow_dispatch:
 
 jobs:
-  test-blender:
+  generate-video:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install Blender
+      - name: Install Blender and FFmpeg
         run: |
           sudo apt-get update
           sudo apt-get install -y blender ffmpeg
 
       - name: Check Blender
-        run: |
-          blender --version
-          ffmpeg -version
+        run: blender --version
 
-      - name: Test Python
+      - name: Generate Soap Cutting Video
         run: |
-          python3 --version
+          blender -b -t 2 -P generate.py
+
+      - name: Check Video
+        run: |
+          ls -lh /tmp/soap_cutting.mp4
+          ffprobe -v error \
+            -show_entries format=duration \
+            -of default=noprint_wrappers=1 \
+            /tmp/soap_cutting.mp4
+
+      - name: Upload Video Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: soap-cutting-video
+          path: /tmp/soap_cutting.mp4
+          retention-days: 3
+          if-no-files-found: error
