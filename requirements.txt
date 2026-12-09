@@ -1,5 +1,2 @@
 
 numpy
-Pillow
-imageio
-imageio-ffmpeg
